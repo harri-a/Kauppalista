@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kauppalista</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f4f2fa;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    color: #2d2350;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(109, 74, 255, 0.12);
+    overflow: hidden;
+    height: fit-content;
+  }
+  header {
+    background: #6d4aff;
+    color: #fff;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .count {
+    background: rgba(255,255,255,0.2);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .input-area {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee6ff;
+  }
+  .input-area input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    border: 2px solid #ddd2ff;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-area input[type="text"]:focus {
+    border-color: #6d4aff;
+  }
+  .qty-input {
+    flex: 0 0 auto;
+    width: 62px;
+    border: 2px solid #ddd2ff;
+    border-radius: 10px;
+    padding: 11px 4px;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    color: #2d2350;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .qty-input::-webkit-inner-spin-button,
+  .qty-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .qty-input:focus { border-color: #6d4aff; }
+  .input-area button.add {
+    flex: 0 0 auto;
+    width: 46px;
+    background: #6d4aff;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .input-area button.add:hover { background: #5a38e6; }
+  .list-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8a80b8;
+  }
+  .list-head::before {
+    content: '';
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    background: #6d4aff;
+    flex-shrink: 0;
+  }
+  .list-head::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #ddd2ff;
+  }
+  .list-head.hidden { display: none; }
+  ul {
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-bottom: 1px solid #f0ebff;
+    transition: background 0.2s;
+    animation: slideIn 0.25s ease;
+    cursor: pointer;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  li:hover { background: #faf8ff; }
+  li.done .text {
+    text-decoration: line-through;
+    color: #a09ab8;
+  }
+  .checkbox {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #6d4aff;
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    background: transparent;
+    padding: 0;
+  }
+  .checkbox svg { display: none; }
+  li.done .checkbox { background: #6d4aff; }
+  li.done .checkbox svg { display: block; }
+  .text {
+    flex: 1;
+    min-width: 0;
+    font-size: 17px;
+    word-break: break-word;
+    user-select: text;
+    padding: 2px 4px;
+    border-radius: 6px;
+    outline: none;
+    cursor: text;
+  }
+  .text:focus {
+    background: #f0ecff;
+    box-shadow: 0 0 0 2px #6d4aff;
+  }
+  .item-qty {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .item-qty button {
+    width: 26px;
+    height: 26px;
+    border: 1px solid #ddd2ff;
+    background: #faf8ff;
+    color: #6d4aff;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    padding: 0;
+    line-height: 1;
+  }
+  .item-qty button:hover { background: #eee6ff; }
+  .item-qty input {
+    width: 40px;
+    border: 1px solid #ddd2ff;
+    border-radius: 7px;
+    padding: 4px 2px;
+    font-size: 15px;
+    text-align: center;
+    outline: none;
+    color: #2d2350;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    background: #fff;
+    cursor: auto;
+  }
+  .item-qty input::-webkit-inner-spin-button,
+  .item-qty input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .remove {
+    background: none;
+    border: none;
+    color: #c9c2e6;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .remove:hover { color: #e5484d; background: #ffecec; }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 10px 20px 0;
+    flex-wrap: wrap;
+  }
+  .filter-bar button {
+    background: none;
+    border: 1px solid #ddd2ff;
+    color: #6d4aff;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .filter-bar button:hover { background: #f0ecff; }
+  .filter-bar button.danger { color: #e5484d; border-color: #ffd6d6; }
+  .filter-bar button.danger:hover { background: #ffecec; }
+  .filter-bar button.active { background: #6d4aff; color: #fff; border-color: #6d4aff; }
+  .filter-bar button.hidden { display: none; }
+  .filter-bar button:disabled { opacity: 0.4; cursor: default; }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #7a72a0;
+  }
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #a09ab8;
+    font-size: 15px;
+  }
+  /* Vahvistusdialogi */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 35, 80, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 16px;
+  }
+  .overlay.open { display: flex; }
+  .dialog {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 16px 48px rgba(45, 35, 80, 0.25);
+    max-width: 340px;
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    animation: popIn 0.18s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .dialog p {
+    font-size: 16px;
+    margin-bottom: 18px;
+  }
+  .dialog-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .dialog-actions button {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    border: 1px solid #ddd2ff;
+    background: none;
+    color: #6d4aff;
+    transition: background 0.15s;
+  }
+  .dialog-actions button:hover { background: #f0ecff; }
+  .dialog-actions button.confirm {
+    background: #e5484d;
+    border-color: #e5484d;
+    color: #fff;
+  }
+  .dialog-actions button.confirm:hover { background: #cf383d; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Kauppalista</h1>
+    <span class="count" id="count">0 tuotetta</span>
+  </header>
+  <div class="input-area">
+    <input type="text" id="itemInput" placeholder="Lisää tuote..." autocomplete="off">
+    <input type="number" class="qty-input" id="qtyInput" min="1" max="999" value="1" title="Määrä">
+    <button class="add" id="addBtn" title="Lisää tuote">+</button>
+  </div>
+  <div class="list-head" id="headPending">Tuotteet</div>
+  <ul id="listPending"></ul>
+  <div class="list-head hidden" id="headDone">Ostetut</div>
+  <ul id="listDone"></ul>
+  <div class="filter-bar">
+    <button id="showAll" class="active">Näytä kaikki</button>
+    <button id="showPending">Ostamattomat</button>
+    <button id="showDone">Ostetut</button>
+    <button id="clearDone" class="danger hidden">Tyhjennä ostetut</button>
+    <button id="clearList" class="danger">Tyhjennä lista</button>
+  </div>
+  <footer><span id="remaining"></span></footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog" role="dialog" aria-modal="true">
+    <p id="dialogText">Haluatko poistaa kaikki tuotteet?</p>
+    <div class="dialog-actions">
+      <button id="cancelClear">Peruuta</button>
+      <button id="confirmClear" class="confirm">Kyllä</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'kauppalista-items';
+  var items = [];
+  var filter = 'all'; // 'all' | 'pending' | 'done'
+  var headPending = document.getElementById('headPending');
+  var headDone = document.getElementById('headDone');
+  var listPendingEl = document.getElementById('listPending');
+  var listDoneEl = document.getElementById('listDone');
+  var inputEl = document.getElementById('itemInput');
+  var qtyInput = document.getElementById('qtyInput');
+  var addBtn = document.getElementById('addBtn');
+  var countEl = document.getElementById('count');
+  var remainingEl = document.getElementById('remaining');
+  var clearDoneBtn = document.getElementById('clearDone');
+  var clearListBtn = document.getElementById('clearList');
+  var showAllBtn = document.getElementById('showAll');
+  var showPendingBtn = document.getElementById('showPending');
+  var showDoneBtn = document.getElementById('showDone');
+  var overlay = document.getElementById('overlay');
+  var dialogText = document.getElementById('dialogText');
+  var cancelClearBtn = document.getElementById('cancelClear');
+  var confirmClearBtn = document.getElementById('confirmClear');
+  var confirmMode = 'all'; // 'all' | 'done'
+
+  // ---------- Tallennus selaimeen (localStorage) ----------
+  function saveItems() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (e) {
+      // localStorage ei käytettävissä (esim. yksityinen tila) — jatketaan muistissa
+    }
+  }
+
+  function loadItems() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      // Varmistetaan kentät, jotta vanhempi/viallinen data ei kaada sovellusta
+      return parsed.map(function(it) {
+        return {
+          name: typeof it.name === 'string' ? it.name : '',
+          qty: clampQty(it.qty),
+          done: !!it.done
+        };
+      }).filter(function(it) { return it.name; });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // Tallenna myös kun välilehti suljetaan / siirrytään pois
+  window.addEventListener('beforeunload', saveItems);
+
+  function clampQty(value) {
+    var n = parseInt(value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    return Math.min(n, 999);
+  }
+
+  function makeEmptyRow(msg) {
+    var li = document.createElement('li');
+    li.className = 'empty';
+    li.style.cursor = 'default';
+    li.style.borderBottom = 'none';
+    li.textContent = msg;
+    return li;
+  }
+
+  function makeItemRow(item) {
+    var li = document.createElement('li');
+    if (item.done) li.className = 'done';
+
+    // Rivin klikkaus merkitsee ostetuksi / ostamattomaksi
+    li.addEventListener('click', function() {
+      item.done = !item.done;
+      saveAndRender();
+    });
+
+    var checkbox = document.createElement('button');
+    checkbox.className = 'checkbox';
+    checkbox.title = 'Merkitse ostetuksi';
+    checkbox.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7.5L5.5 11L12 3.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    checkbox.addEventListener('click', function(e) {
+      e.stopPropagation();
+      item.done = !item.done;
+      saveAndRender();
+    });
+
+    var text = document.createElement('span');
+    text.className = 'text';
+    text.textContent = item.name;
+    text.contentEditable = 'true';
+    text.spellcheck = false;
+    text.title = 'Napsauta muokataksesi nimeä';
+    text.addEventListener('click', function(e) { e.stopPropagation(); });
+    text.addEventListener('keydown', function(e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        text.blur();
+      }
+    });
+    text.addEventListener('blur', function() {
+      var newName = text.textContent.trim();
+      if (newName) {
+        item.name = newName;
+      } else {
+        text.textContent = item.name; // ei sallita tyhjää nimeä
+      }
+      saveItems();
+    });
+    text.addEventListener('paste', function(e) {
+      e.preventDefault();
+      var paste = (e.clipboardData || window.clipboardData).getData('text');
+      document.execCommand('insertText', false, paste.replace(/\n/g, ' ').trim());
+    });
+
+    var qtyWrap = document.createElement('span');
+    qtyWrap.className = 'item-qty';
+
+    var minus = document.createElement('button');
+    minus.textContent = '−';
+    minus.title = 'Vähennä määrää';
+    minus.addEventListener('click', function(e) {
+      e.stopPropagation();
+      item.qty = clampQty(item.qty - 1);
+      qtyField.value = item.qty;
+      saveItems();
+    });
+
+    var qtyField = document.createElement('input');
+    qtyField.type = 'number';
+    qtyField.min = '1';
+    qtyField.max = '999';
+    qtyField.value = item.qty;
+    qtyField.title = 'Määrä';
+    qtyField.addEventListener('input', function() {
+      if (qtyField.value !== '') {
+        item.qty = clampQty(qtyField.value);
+        saveItems();
+      }
+    });
+    qtyField.addEventListener('blur', function() {
+      item.qty = clampQty(qtyField.value);
+      qtyField.value = item.qty;
+      saveItems();
+    });
+    ['keydown', 'click'].forEach(function(evName) {
+      qtyField.addEventListener(evName, function(e) { e.stopPropagation(); });
+    });
+
+    var plus = document.createElement('button');
+    plus.textContent = '+';
+    plus.title = 'Lisää määrää';
+    plus.addEventListener('click', function(e) {
+      e.stopPropagation();
+      item.qty = clampQty(item.qty + 1);
+      qtyField.value = item.qty;
+      saveItems();
+    });
+
+    qtyWrap.addEventListener('click', function(e) { e.stopPropagation(); });
+    qtyWrap.appendChild(minus);
+    qtyWrap.appendChild(qtyField);
+    qtyWrap.appendChild(plus);
+
+    var remove = document.createElement('button');
+    remove.className = 'remove';
+    remove.title = 'Poista tuote';
+    remove.innerHTML = '&times;';
+    remove.addEventListener('click', function(e) {
+      e.stopPropagation();
+      items.splice(items.indexOf(item), 1);
+      saveAndRender();
+    });
+
+    li.appendChild(checkbox);
+    li.appendChild(text);
+    li.appendChild(qtyWrap);
+    li.appendChild(remove);
+    return li;
+  }
+
+  function saveAndRender() {
+    saveItems();
+    render();
+  }
+
+  function render() {
+    var pendingItems = items.filter(function(i) { return !i.done; });
+    var doneItems = items.filter(function(i) { return i.done; });
+
+    var showPending = filter === 'all' || filter === 'pending';
+    var showDone = filter === 'all' || filter === 'done';
+
+    listPendingEl.innerHTML = '';
+    headPending.classList.toggle('hidden', !(showPending && (pendingItems.length > 0 || items.length === 0)));
+    if (showPending) {
+      if (pendingItems.length === 0) {
+        listPendingEl.appendChild(makeEmptyRow(items.length === 0 ? 'Lista on tyhjä. Lisää ensimmäinen tuote!' : 'Kaikki tuotteet ostettu!'));
+      } else {
+        pendingItems.forEach(function(item) {
+          listPendingEl.appendChild(makeItemRow(item));
+        });
+      }
+    }
+
+    listDoneEl.innerHTML = '';
+    headDone.classList.toggle('hidden', !(showDone && doneItems.length > 0));
+    if (showDone) {
+      doneItems.forEach(function(item) {
+        listDoneEl.appendChild(makeItemRow(item));
+      });
+    }
+
+    // Suodatin- ja tyhjennyspainikkeiden tila
+    showAllBtn.classList.toggle('active', filter === 'all');
+    showPendingBtn.classList.toggle('active', filter === 'pending');
+    showDoneBtn.classList.toggle('active', filter === 'done');
+    showPendingBtn.classList.toggle('hidden', items.length === 0);
+    showDoneBtn.classList.toggle('hidden', doneItems.length === 0);
+    clearDoneBtn.classList.toggle('hidden', doneItems.length === 0);
+    clearListBtn.disabled = items.length === 0;
+
+    updateStats();
+  }
+
+  function addItem() {
+    var name = inputEl.value.trim();
+    if (!name) return;
+    var qty = clampQty(qtyInput.value);
+    items.push({ name: name, qty: qty, done: false });
+    inputEl.value = '';
+    qtyInput.value = 1;
+    inputEl.focus();
+    saveAndRender();
+  }
+
+  function updateStats() {
+    var total = items.length;
+    var remainingItems = items.filter(function(i) { return !i.done; });
+    countEl.textContent = total + (total === 1 ? ' tuote' : ' tuotetta');
+    if (total === 0) {
+      remainingEl.textContent = '';
+    } else if (remainingItems.length === 0) {
+      remainingEl.textContent = 'Kaikki ostettu!';
+    } else {
+      remainingEl.textContent = remainingItems.length + ' jäljellä · ' + (total - remainingItems.length) + ' ostettu';
+    }
+  }
+
+  addBtn.addEventListener('click', addItem);
+  inputEl.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addItem();
+  });
+  qtyInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addItem();
+  });
+  showAllBtn.addEventListener('click', function() { filter = 'all'; render(); });
+  showPendingBtn.addEventListener('click', function() { filter = 'pending'; render(); });
+  showDoneBtn.addEventListener('click', function() { filter = 'done'; render(); });
+
+  // Tyhjennä ostetut -> varmistusdialogi
+  clearDoneBtn.addEventListener('click', function() {
+    if (items.some(function(i) { return i.done; })) {
+      confirmMode = 'done';
+      dialogText.textContent = 'Haluatko poistaa ostetut tuotteet?';
+      overlay.classList.add('open');
+    }
+  });
+
+  // Tyhjennä lista -> varmistusdialogi
+  clearListBtn.addEventListener('click', function() {
+    if (items.length > 0) {
+      confirmMode = 'all';
+      dialogText.textContent = 'Haluatko poistaa kaikki tuotteet?';
+      overlay.classList.add('open');
+    }
+  });
+
+  cancelClearBtn.addEventListener('click', function() {
+    overlay.classList.remove('open');
+  });
+  confirmClearBtn.addEventListener('click', function() {
+    if (confirmMode === 'done') {
+      items = items.filter(function(i) { return !i.done; });
+      if (filter === 'done') filter = 'all';
+    } else {
+      items = [];
+    }
+    overlay.classList.remove('open');
+    saveAndRender();
+  });
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+
+  // Ladataan tallennettu lista käynnistyksessä
+  items = loadItems();
+  render();
+})();
+</script>
+</body>
+</html>
